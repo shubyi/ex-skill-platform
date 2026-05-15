@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"set -e\\nBASE=http://localhost:8200/api\\necho '== signup =='\\nRESP=$(curl -s -X POST $BASE/auth/signup -H 'Content-Type: application/json' \\\\\\n  -d '{\\\"email\\\":\\\"smoke@example.com\\\",\\\"passw...",
+  "error": "Exit code 1\n== signup ==\nInternal Server Error\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import sys,json;print(json.load(sys.stdin)[\"access_token\"])\n                          ~~~~~~~~~^^^^^^^^^^^\n  File \"/usr/lib/python3.13/json/__init__.py\", line 293, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **k...",
+  "timestamp": "2026-04-29T13:53:17.102Z",
+  "retry_count": 1
+}

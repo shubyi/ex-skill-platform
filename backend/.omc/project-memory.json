@@ -1,0 +1,229 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1777798943039,
+  "projectRoot": "/root/ex-skill-platform/backend",
+  "techStack": {
+    "languages": [
+      {
+        "name": "Python",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "pyproject.toml"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "fastapi",
+        "version": null,
+        "category": "backend"
+      },
+      {
+        "name": "pytest",
+        "version": null,
+        "category": "testing"
+      }
+    ],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": "python3 -m pytest tests/ -q --deselect tests/test_security.py::test_password_hash_roundtrip 2>&1 | tail -3",
+    "lintCommand": "ruff check",
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "app",
+      "scripts",
+      "tests"
+    ],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "app": {
+      "path": "app",
+      "purpose": "Application code",
+      "fileCount": 2,
+      "lastAccessed": 1777798943033,
+      "keyFiles": [
+        "__init__.py",
+        "main.py"
+      ]
+    },
+    "private_uploads": {
+      "path": "private_uploads",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1777798943036,
+      "keyFiles": []
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 2,
+      "lastAccessed": 1777798943036,
+      "keyFiles": [
+        "create_admin.py",
+        "init_db.py"
+      ]
+    },
+    "tests": {
+      "path": "tests",
+      "purpose": "Test files",
+      "fileCount": 14,
+      "lastAccessed": 1777798943037,
+      "keyFiles": [
+        "__init__.py",
+        "conftest.py",
+        "test_app_routes.py",
+        "test_arango_helpers.py",
+        "test_chunking.py"
+      ]
+    },
+    "uploads": {
+      "path": "uploads",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1777798943037,
+      "keyFiles": []
+    },
+    "app/api": {
+      "path": "app/api",
+      "purpose": "API routes",
+      "fileCount": 17,
+      "lastAccessed": 1777798943037,
+      "keyFiles": [
+        "__init__.py",
+        "routes_admin.py",
+        "routes_auth.py"
+      ]
+    },
+    "app/models": {
+      "path": "app/models",
+      "purpose": "Data models",
+      "fileCount": 6,
+      "lastAccessed": 1777798943037,
+      "keyFiles": [
+        "__init__.py",
+        "bot.py",
+        "core.py"
+      ]
+    },
+    "app/schemas": {
+      "path": "app/schemas",
+      "purpose": "Schema definitions",
+      "fileCount": 3,
+      "lastAccessed": 1777798943038,
+      "keyFiles": [
+        "__init__.py",
+        "api.py",
+        "auth.py"
+      ]
+    },
+    "app/services": {
+      "path": "app/services",
+      "purpose": "Business logic services",
+      "fileCount": 47,
+      "lastAccessed": 1777798943038,
+      "keyFiles": [
+        "__init__.py",
+        "arango_graph_service.py",
+        "audit_service.py"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "app/services/entity_extraction_service.py",
+      "accessCount": 14,
+      "lastAccessed": 1777826002365,
+      "type": "file"
+    },
+    {
+      "path": "app/core/config.py",
+      "accessCount": 7,
+      "lastAccessed": 1777810576147,
+      "type": "file"
+    },
+    {
+      "path": "app/services/runtime_settings.py",
+      "accessCount": 7,
+      "lastAccessed": 1777810585011,
+      "type": "file"
+    },
+    {
+      "path": "app/services/memory_promotion_service.py",
+      "accessCount": 5,
+      "lastAccessed": 1777807946737,
+      "type": "file"
+    },
+    {
+      "path": "app/services/extractor_llm.py",
+      "accessCount": 5,
+      "lastAccessed": 1777810567241,
+      "type": "file"
+    },
+    {
+      "path": "app/services/arango_graph_service.py",
+      "accessCount": 5,
+      "lastAccessed": 1777821891475,
+      "type": "file"
+    },
+    {
+      "path": "app/services/character_profile_service.py",
+      "accessCount": 4,
+      "lastAccessed": 1777823421943,
+      "type": "file"
+    },
+    {
+      "path": "app/services/relationship_extraction_service.py",
+      "accessCount": 3,
+      "lastAccessed": 1777810605972,
+      "type": "file"
+    },
+    {
+      "path": "app/api/routes_characters.py",
+      "accessCount": 2,
+      "lastAccessed": 1777807542735,
+      "type": "file"
+    },
+    {
+      "path": "app/services/chat_service.py",
+      "accessCount": 2,
+      "lastAccessed": 1777819385255,
+      "type": "file"
+    },
+    {
+      "path": "app/models/memory.py",
+      "accessCount": 1,
+      "lastAccessed": 1777806772152,
+      "type": "file"
+    },
+    {
+      "path": "app/services/cluster_importance.py",
+      "accessCount": 1,
+      "lastAccessed": 1777806772991,
+      "type": "file"
+    },
+    {
+      "path": "tests/test_memory_promotion_scoring.py",
+      "accessCount": 1,
+      "lastAccessed": 1777808163216,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

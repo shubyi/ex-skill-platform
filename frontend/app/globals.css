@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 30 35% 97%;
+    --foreground: 340 15% 18%;
+    --muted: 350 30% 95%;
+    --muted-foreground: 340 10% 45%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 340 15% 18%;
+    --card: 0 0% 100%;
+    --card-foreground: 340 15% 18%;
+    --border: 340 25% 90%;
+    --input: 340 25% 92%;
+    --primary: 340 75% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 25 90% 92%;
+    --secondary-foreground: 340 30% 25%;
+    --accent: 340 80% 70%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 340 75% 65%;
+    --radius: 1rem;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    color: hsl(var(--foreground));
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255, 182, 193, 0.55), transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(255, 218, 185, 0.5), transparent 40%),
+      radial-gradient(circle at 60% 100%, rgba(255, 192, 203, 0.35), transparent 38%),
+      hsl(var(--background));
+    min-height: 100vh;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-2xl border border-border/60 bg-white/70 shadow-[0_8px_32px_-12px_rgba(255,105,135,0.18)] backdrop-blur-md;
+  }
+  .glass-card-soft {
+    @apply rounded-2xl border border-white/60 bg-white/55 shadow-[0_4px_20px_-8px_rgba(255,105,135,0.12)] backdrop-blur;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .pill-pink {
+    @apply pill bg-pink-100 text-pink-700;
+  }
+  .pill-amber {
+    @apply pill bg-amber-100 text-amber-700;
+  }
+  .pill-rose {
+    @apply pill bg-rose-100 text-rose-700;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #ff6b9d 0%, #ffa07a 60%, #ffc371 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+}

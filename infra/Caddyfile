@@ -1,0 +1,21 @@
+{
+	# Set ADMIN_EMAIL in .env (used by Let's Encrypt for cert notifications)
+	email {$ADMIN_EMAIL:admin@example.com}
+}
+
+# Replace DOMAIN in .env with your real domain (e.g. shiyi.example.com).
+# Caddy will automatically obtain a TLS cert from Let's Encrypt.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Backend API + uploaded files
+	@backend path /api/* /uploads/* /health
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	# Everything else → Next.js
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

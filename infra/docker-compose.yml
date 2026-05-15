@@ -1,0 +1,150 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: shiyi-postgres
+    environment:
+      POSTGRES_USER: shiyi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shiyi}
+      POSTGRES_DB: shiyi
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shiyi -d shiyi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: shiyi-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  arangodb:
+    image: arangodb:3.12
+    container_name: shiyi-arangodb
+    environment:
+      ARANGO_ROOT_PASSWORD: ${ARANGO_PASSWORD:-shiyi}
+    command: ["arangod", "--server.endpoint", "tcp://0.0.0.0:8529", "--vector-index", "true"]
+    volumes:
+      - arango_data:/var/lib/arangodb3
+      - arango_apps:/var/lib/arangodb3-apps
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: shiyi-backend
+    env_file:
+      - ../backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://shiyi:${POSTGRES_PASSWORD:-shiyi}@postgres:5432/shiyi
+      REDIS_URL: redis://redis:6379/0
+      ARANGO_URL: http://arangodb:8529
+      ARANGO_USER: root
+      ARANGO_PASSWORD: ${ARANGO_PASSWORD:-shiyi}
+      ARANGO_DB: shiyi
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://${DOMAIN}}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      arangodb:
+        condition: service_started
+    volumes:
+      - ../backend:/app
+      - uploads_data:/app/uploads
+      - chat_uploads_data:/app/private_uploads
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: shiyi-frontend
+    environment:
+      # Empty string → frontend uses same-origin /api via Caddy
+      NEXT_PUBLIC_API_BASE_URL: ""
+    depends_on:
+      - backend
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+    command: npm run dev
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: shiyi-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
+  # Weekly archive sweep — flips active LTM rows whose effective_strength
+  # has decayed below forgetting_archive_floor to status='archived'.
+  # Idempotent. Logs each run to /var/log/archive.log inside the container
+  # (also persisted via the archive_log volume) and to memory_sweep_logs
+  # in Postgres for the admin sweep-history endpoint.
+  #
+  # Setup:
+  #   1. Generate a long-lived admin token (1 year):
+  #      docker exec shiyi-backend python -c "from app.core.security import \
+  #        create_access_token; from app.core.config import get_settings; \
+  #        s=get_settings(); s.jwt_expire_minutes=60*24*365; \
+  #        print(create_access_token('<admin-user-id>', {'role':'admin'}))"
+  #   2. Add `ARCHIVE_TOKEN=...` to backend/.env
+  #   3. Start: docker compose up -d backend-cron
+  backend-cron:
+    image: alpine:3.20
+    container_name: shiyi-backend-cron
+    restart: unless-stopped
+    depends_on:
+      - backend
+    # Pull ARCHIVE_TOKEN / ARCHIVE_INTERVAL_SECONDS / ARCHIVE_INITIAL_DELAY_SECONDS
+    # from the same backend/.env that the FastAPI service uses, so admins
+    # only have one place to edit secrets.
+    env_file:
+      - ../backend/.env
+    volumes:
+      - archive_log:/var/log
+    entrypoint: >-
+      /bin/sh -c '
+      apk add --no-cache curl jq tzdata >/dev/null;
+      if [ -z "$$ARCHIVE_TOKEN" ]; then
+        echo "[$$(date -u +%FT%TZ)] FATAL: ARCHIVE_TOKEN not set, cron sleeping forever";
+        sleep infinity;
+      fi;
+      sleep $$ARCHIVE_INITIAL_DELAY_SECONDS;
+      while true; do
+        ts=$$(date -u +%FT%TZ);
+        echo "[$$ts] starting archive sweep" >> /var/log/archive.log;
+        body=$$(curl -sS -X POST -H "Authorization: Bearer $$ARCHIVE_TOKEN" \
+          http://backend:8000/api/admin/memory/archive-stale-sweep);
+        echo "$$body" | jq -c "{ts: now|todate, totals, characters_scanned, errors: (.errors|length)}" \
+          >> /var/log/archive.log 2>&1 || echo "[$$ts] sweep failed: $$body" >> /var/log/archive.log;
+        sleep $$ARCHIVE_INTERVAL_SECONDS;
+      done'
+
+volumes:
+  postgres_data:
+  arango_data:
+  arango_apps:
+  uploads_data:
+  caddy_data:
+  caddy_config:
+  chat_uploads_data:
+  archive_log:
